@@ -160,7 +160,8 @@ function render(a){
  notes.push('Calorie needs are estimates, not measurements. Monitor average weight, waist, energy and strength for 2–3 weeks, then adjust gradually. BMI is a rough screening measure and does not distinguish muscle from fat.');
  $('safety-note').textContent=notes.join(' ');
  $('nutrition').innerHTML=`<p>Estimated maintenance: <b>${e.maintenance.toLocaleString()} kcal/day</b>. Your starting target is <b>${e.calories.toLocaleString()} kcal/day</b>.</p><div class="nutrition-grid"><div class="nutrition-item"><b>${e.protein} g</b><span>Protein</span></div><div class="nutrition-item"><b>${e.carbs} g</b><span>Carbohydrates</span></div><div class="nutrition-item"><b>${e.fat} g</b><span>Fat</span></div><div class="nutrition-item"><b>2–3 L</b><span>Water baseline</span></div></div><p class="helper">Protein is estimated at about 1.8 g/kg. Spread it across meals. If you have kidney disease or a prescribed diet, ask your clinician about protein targets.</p>`;
- $('meal-plan').innerHTML=Array.from({length:7},(_,i)=>{const m=mealFor(a,i);const d=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][i];return `<article class="meal-day"><h4>${d}</h4><div class="meal-items"><div class="meal"><b>Breakfast</b>${m.breakfast}</div><div class="meal"><b>Lunch</b>${m.lunch}</div><div class="meal"><b>Dinner</b>${m.dinner}</div><div class="meal"><b>Snack</b>${m.snack}</div></div></article>`}).join('');
+ const mealDays=Array.from({length:7},(_,i)=>({day:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][i],...mealFor(a,i)}));
+ $('meal-plan').innerHTML=mealDays.map(m=>`<article class="meal-day"><h4>${m.day}</h4><div class="meal-items"><div class="meal"><b>Breakfast</b>${m.breakfast}</div><div class="meal"><b>Lunch</b>${m.lunch}</div><div class="meal"><b>Dinner</b>${m.dinner}</div><div class="meal"><b>Snack</b>${m.snack}</div></div></article>`).join('');
  const schedule=workoutDays(a);
  $('workouts').innerHTML=schedule.map(x=>`<article class="workout-day"><h4>${x.day} · ${x.rest?'Recovery':x.plan.name}</h4>${x.rest?'<p class="muted">Rest day. Optional easy walk and gentle mobility.</p>':`<ul class="exercise-list">${x.plan.items.map(i=>`<li>${i}</li>`).join('')}</ul>`}</article>`).join('')+`<p class="helper">Warm up 5–8 minutes. Rest 60–120 seconds between sets. Finish most sets with 1–3 good repetitions left. When all sets reach the top of the rep range with good form, add a little resistance or choose a harder variation. Aim for 20–30 minutes of brisk walking on most days.</p>`;
  const budget=a.budget;
@@ -168,12 +169,13 @@ function render(a){
  const groups={'Protein':proteins,'Staples':['Maize flour','Rice','Yam','Sweet potatoes','Plantain','Oats'],'Produce':['Tomatoes','Onions and peppers','Adémè / gboma / kontomiré','Cabbage and carrots','Bananas or seasonal fruit'],'Extras':['Milk or unsweetened yoghurt','Groundnuts','Avocado','Cooking oil (measure portions)']};
  $('shopping').innerHTML=Object.entries(groups).map(([k,v])=>`<div class="shopping-group"><h4>${k}</h4>${v.map(x=>`<label><input type="checkbox"> ${x}</label>`).join('')}</div>`).join('');
  panel.classList.add('hidden');results.classList.remove('hidden');applyLanguage();window.scrollTo({top:0,behavior:'smooth'});
+ return {mealPlan:{days:mealDays,targets:{calories:e.calories,protein:e.protein,carbs:e.carbs,fat:e.fat},shopping:groups},workoutPlan:{days:schedule,guidance:'Warm up 5–8 minutes. Rest 60–120 seconds between sets. Keep 1–3 good repetitions in reserve. Progress when all sets reach the top of the rep range with good form.'}};
 }
 form.addEventListener('submit',async e=>{
  e.preventDefault();const a=Object.fromEntries(new FormData(form).entries());
  if(num(a.age)<16){alert('This general plan is designed for adults aged 16 and older. Please seek age-appropriate guidance.');return;}
- render(a);const button=form.querySelector('button[type="submit"]');button.disabled=true;
- try{if(window.FitTogoData){await window.FitTogoData.saveAssessment(a,estimate(a));const status=document.createElement('p');status.className='save-status';status.textContent=languageSelect?.value==='fr'?'Évaluation enregistrée dans votre compte.':'Assessment saved to your account.';$('results').prepend(status);await loadMemberDashboard();}}
+ const generated=render(a);const button=form.querySelector('button[type="submit"]');button.disabled=true;
+ try{if(window.FitTogoData){const assessment=await window.FitTogoData.saveAssessment(a,estimate(a));await Promise.all([window.FitTogoData.saveWorkoutPlan(generated.workoutPlan,assessment.id),window.FitTogoData.saveMealPlan(generated.mealPlan,assessment.id)]);const status=document.createElement('p');status.className='save-status';status.textContent=languageSelect?.value==='fr'?'Évaluation enregistrée dans votre compte.':'Assessment saved to your account.';$('results').prepend(status);await loadMemberDashboard();}}
  catch(error){console.error('FitTogo assessment save failed:',error);const status=document.createElement('p');status.className='save-status save-error';status.textContent=languageSelect?.value==='fr'?'Résultats affichés, mais impossible de les enregistrer.':'Your results are shown, but could not be saved.';$('results').prepend(status);}
  finally{button.disabled=false;}
 });
@@ -186,9 +188,17 @@ if(dateInput) dateInput.value=new Date().toISOString().slice(0,10);
 async function loadMemberDashboard(){
  const history=$('assessment-history'),progress=$('progress-history');if(!window.FitTogoData||!history)return;
  try{
- const [assessments,entries]=await Promise.all([window.FitTogoData.listAssessments(5),window.FitTogoData.listProgress(5)]);
+ const [assessments,entries,plans]=await Promise.all([window.FitTogoData.listAssessments(5),window.FitTogoData.listProgress(5),window.FitTogoData.getActivePlans()]);
  history.innerHTML=assessments.length?assessments.map(item=>{const a=item.answers?.answers||{},m=item.answers?.metrics||{};const date=new Date(item.created_at).toLocaleDateString(languageSelect?.value==='fr'?'fr-FR':'en-GB',{day:'numeric',month:'short',year:'numeric'});const goal=a.goal==='recomp'?'Muscle + fat loss':a.goal==='fatloss'?'Fat loss':a.goal==='muscle'?'Muscle gain':'Fitness';return '<article class="history-row"><div><b>'+escapeText(date)+'</b><small>'+escapeText(goal)+' · '+escapeText(String(a.days||'—'))+' days/week</small></div><strong>'+escapeText(String(m.calories||'—'))+' kcal</strong></article>';}).join(''):'<p class="muted">No saved assessments yet.</p>';
  progress.innerHTML=entries.length?'<h4>Recent check-ins</h4>'+entries.map(item=>'<article class="history-row"><div><b>'+escapeText(item.recorded_on)+'</b><small>'+escapeText(item.note||'')+'</small></div><strong>'+(item.weight_kg?escapeText(String(item.weight_kg))+' kg':'—')+(item.waist_cm?' · '+escapeText(String(item.waist_cm))+' cm':'')+'</strong></article>').join(''):'';
+
+ const saved=$('saved-plan-content');
+ if(saved){
+  const w=plans.workout?.plan,m=plans.meal?.plan;
+  saved.innerHTML=(w?'<div class="saved-plan-section"><h4>Workout schedule</h4>'+w.days.map(day=>'<article class="history-row"><div><b>'+escapeText(day.day)+' · '+escapeText(day.rest?'Recovery':day.plan?.name||'Training')+'</b><small>'+escapeText(day.rest?'Rest and mobility':(day.plan?.items||[]).slice(0,3).join(' · '))+'</small></div></article>').join('')+'</div>':'')+
+   (m?'<div class="saved-plan-section"><h4>7-day meal guide</h4>'+m.days.map(day=>'<article class="history-row"><div><b>'+escapeText(day.day)+'</b><small>'+escapeText('Breakfast: '+day.breakfast+' | Lunch: '+day.lunch+' | Dinner: '+day.dinner)+'</small></div></article>').join('')+'</div>':'')+
+   (!w&&!m?'<p class="muted">No saved programmes yet. Complete a new assessment to generate and save your workout and meal plans.</p>':'');
+ }
  }catch(error){console.error('Could not load FitTogo history:',error);history.innerHTML='<p class="muted">Saved history is temporarily unavailable.</p>';}
 }
 function escapeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
