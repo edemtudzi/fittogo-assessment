@@ -236,3 +236,11 @@ footer span:first-child{color:#fff}
   #app-content>.app-main{grid-column:1;grid-row:1}
   #app-content>.app-sidebar{grid-column:1;grid-row:2}
 }
+
+
+/* Lock the workspace to left-to-right column order regardless of inherited page direction. */
+@media(min-width:901px){
+  #app-content{direction:ltr!important;display:grid!important;grid-template-columns:218px minmax(0,1fr)!important;grid-template-areas:"sidebar workspace"!important}
+  #app-content>.app-sidebar{grid-area:sidebar!important;justify-self:stretch!important}
+  #app-content>.app-main{grid-area:workspace!important;justify-self:stretch!important}
+}
