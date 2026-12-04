@@ -213,3 +213,14 @@ footer span:first-child{color:#fff}
 @media(max-width:900px){.container{grid-template-columns:1fr;gap:0;padding:20px 14px 100px}.app-sidebar{position:fixed;z-index:20;left:12px;right:12px;bottom:10px;top:auto;min-height:0;padding:8px;border-radius:15px;box-shadow:0 8px 30px #17171724}.sidebar-brand,.sidebar-label,.sidebar-foot{display:none}.app-sidebar nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.app-sidebar nav a{flex-direction:column;justify-content:center;gap:2px;padding:7px 2px;font-size:10px;text-align:center}.app-sidebar nav a span{font-size:17px}.app-main{max-width:none}}
 
 .saved-plan-card{margin-top:0}.saved-plan-section{margin-top:12px}.saved-plan-section h4{margin:8px 0;color:#292524}.saved-plan-section .history-row small{line-height:1.45}
+
+/* Exercise library and workout completion */
+.exercise-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.exercise-card{min-width:0;border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
+.exercise-card h4{margin:0;font-size:15px}.exercise-card-top{display:grid;gap:4px}.exercise-card-top span{font-size:11px;color:var(--muted)}
+.exercise-prescription{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.exercise-prescription b{font-size:10px;padding:5px 7px;border-radius:6px;background:#f7eeee;color:#8f1720}
+.exercise-card p{font-size:12px;line-height:1.5;color:#57534e;margin:8px 0}.exercise-card .exercise-beginner{padding-top:8px;border-top:1px solid var(--line);margin-bottom:0}
+.workout-log-form{display:grid;gap:12px}.workout-log-form fieldset{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0}.workout-log-form legend{padding:0 6px;font-size:13px}
+.workout-exercise-checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.workout-exercise-checklist label{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:12px;font-weight:600}
+.workout-exercise-checklist input{width:16px;min-width:16px;min-height:16px;accent-color:var(--accent)}
+@media(max-width:600px){.exercise-catalog,.workout-exercise-checklist{grid-template-columns:1fr}}
