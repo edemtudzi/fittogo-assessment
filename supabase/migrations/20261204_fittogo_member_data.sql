@@ -57,6 +57,24 @@ create table if not exists fittogo.progress_entries (
 create index if not exists progress_entries_user_date_idx
   on fittogo.progress_entries (user_id, recorded_on desc);
 
+create or replace function fittogo.has_approved_access()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1
+    from fittogo.members m
+    where m.user_id = (select auth.uid())
+      and m.status = 'approved'
+  );
+$;
+
+revoke all on function fittogo.has_approved_access() from public, anon;
+grant execute on function fittogo.has_approved_access() to authenticated;
+
 alter table fittogo.assessments enable row level security;
 alter table fittogo.workout_plans enable row level security;
 alter table fittogo.meal_plans enable row level security;
@@ -73,8 +91,8 @@ grant select, insert, update, delete on fittogo.assessments,
 drop policy if exists "Members manage their own assessments" on fittogo.assessments;
 create policy "Members manage their own assessments"
 on fittogo.assessments for all to authenticated
-using (user_id = (select auth.uid()))
-with check (user_id = (select auth.uid()));
+using (user_id = (select auth.uid()) and fittogo.has_approved_access())
+with check (user_id = (select auth.uid()) and fittogo.has_approved_access());
 
 drop policy if exists "Members manage their own workout plans" on fittogo.workout_plans;
 create policy "Members manage their own workout plans"
