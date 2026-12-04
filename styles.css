@@ -135,3 +135,183 @@ footer span:first-child{font-weight:850;color:var(--ink)}
 .password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#52611c;font:inherit;font-size:12px;font-weight:800;padding:7px 8px;border-radius:6px;cursor:pointer}
 .password-toggle:hover{background:#f2f4e8}
 .password-toggle:focus-visible{outline:2px solid #75852c;outline-offset:2px}
+
+
+/* FitTogo responsive redesign — visual foundation */
+:root{
+  --ink:#171717;
+  --muted:#737373;
+  --line:#e7e5e4;
+  --paper:#f7f6f3;
+  --white:#fff;
+  --accent:#d92d35;
+  --accent-dark:#8f1720;
+  --green:#166534;
+  --gold:#e7b84b;
+}
+body{background:var(--paper);color:var(--ink)}
+.site-header{min-height:76px;background:#171717;color:#fff;border-bottom:0}
+.brand{color:#fff}
+.brand-mark{background:var(--accent);color:#fff;border-radius:10px}
+.header-note{color:#d6d3d1}
+.language-control{color:#e7e5e4}
+.language-control select{background:#262626;color:#fff;border-color:#525252}
+.eyebrow{color:var(--accent);letter-spacing:1.35px}
+.hero h1 span{color:var(--accent)}
+.hero-tags{color:#57534e}
+.panel,.result-card,.auth-card{border-color:#e7e5e4;border-radius:18px;box-shadow:0 12px 34px rgba(28,25,23,.055)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(217,45,53,.12)}
+.primary-button{background:var(--accent);color:#fff;transition:background .18s ease,transform .18s ease}
+.primary-button:hover{background:#b9232b}
+.primary-button:active{transform:translateY(1px)}
+.secondary-button{background:#f0eeeb;color:#292524}
+.metric{background:#1c1c1c;border:1px solid #333}
+.metric small,.metric span{color:#d6d3d1}
+.metric strong{color:#fff}
+.nutrition-item{background:#faf3e5}
+.nutrition-item b{color:#8a4b12}
+.meal b{color:var(--accent-dark)}
+.shopping-group input{accent-color:var(--accent)}
+footer{background:#171717;color:#d6d3d1;border-color:#292524}
+footer span:first-child{color:#fff}
+.auth-gate{min-height:calc(100vh - 76px)}
+.auth-tabs button.active{color:var(--accent-dark)}
+.auth-switch{color:var(--accent-dark)}
+@media(max-width:760px){
+  .site-header{min-height:64px;background:#171717}
+  .auth-gate{min-height:calc(100vh - 64px);padding:24px 14px}
+  .panel,.result-card{border-radius:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
+/* Member dashboard */
+.member-dashboard{margin:0 0 28px;display:grid;gap:14px}
+.dashboard-welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 28px;border-radius:18px;background:#1b1b1b;color:#fff}
+.dashboard-welcome .eyebrow{color:#f0787e}.dashboard-welcome h2{margin:0;font-size:clamp(25px,4vw,34px);letter-spacing:-1px}.dashboard-welcome .muted{color:#d6d3d1;margin:6px 0 0}
+.dashboard-mark{width:58px;height:58px;display:grid;place-items:center;border-radius:17px;background:#d92d35;color:#fff;font-size:27px;font-weight:900}
+.dashboard-shortcuts{display:flex;gap:9px;flex-wrap:wrap}.dashboard-shortcuts a{padding:9px 13px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink);font-size:12px;font-weight:750;text-decoration:none}
+.dashboard-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.dashboard-card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:21px}.dashboard-card h3{margin:0 0 14px;font-size:20px}
+.history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.history-row>div{display:grid;gap:3px;min-width:0}.history-row small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.history-row strong{font-size:13px;white-space:nowrap}
+.progress-form{display:grid;gap:12px}.progress-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.progress-form .primary-button{width:100%}
+.save-status{padding:10px 13px;background:#edf8ee;border-radius:9px;color:#245b2a;font-size:13px}.save-error{background:#fff0ef;color:#9b1c1c}
+@media(max-width:760px){.dashboard-columns{grid-template-columns:1fr}.dashboard-welcome{padding:20px}.dashboard-mark{width:48px;height:48px}.dashboard-card{padding:17px}}
+@media(max-width:380px){.progress-inputs{grid-template-columns:1fr}}
+
+/* Responsive member workspace shell */
+.container{max-width:1440px;display:grid;grid-template-columns:218px minmax(0,1fr);gap:28px;align-items:start;padding:30px 28px 72px}
+.app-sidebar{position:sticky;top:22px;align-self:start;min-height:calc(100vh - 120px);padding:20px 14px;background:#fff;border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;gap:12px}
+.sidebar-brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;border-bottom:1px solid var(--line);font-size:18px}
+.sidebar-label{margin:12px 8px 0;color:#a3a3a3;font-size:10px;font-weight:850;letter-spacing:1.4px}
+.app-sidebar nav{display:grid;gap:5px}
+.app-sidebar nav a{display:flex;align-items:center;gap:11px;padding:11px 10px;border-radius:9px;text-decoration:none;color:#57534e;font-size:13px;font-weight:700}
+.app-sidebar nav a:hover,.app-sidebar nav a:focus-visible{background:#f7eeee;color:#a61e27;outline:none}
+.app-sidebar nav a span{width:18px;text-align:center;font-size:17px}
+.sidebar-foot{margin:auto 8px 0;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.app-main{width:100%;min-width:0;max-width:1020px;margin:0 auto}
+@media(max-width:900px){.container{grid-template-columns:1fr;gap:0;padding:20px 14px 100px}.app-sidebar{position:fixed;z-index:20;left:12px;right:12px;bottom:10px;top:auto;min-height:0;padding:8px;border-radius:15px;box-shadow:0 8px 30px #17171724}.sidebar-brand,.sidebar-label,.sidebar-foot{display:none}.app-sidebar nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}.app-sidebar nav a{flex-direction:column;justify-content:center;gap:2px;padding:7px 2px;font-size:10px;text-align:center}.app-sidebar nav a span{font-size:17px}.app-main{max-width:none}}
+
+.saved-plan-card{margin-top:0}.saved-plan-section{margin-top:12px}.saved-plan-section h4{margin:8px 0;color:#292524}.saved-plan-section .history-row small{line-height:1.45}
+
+/* Exercise library and workout completion */
+.exercise-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.exercise-card{min-width:0;border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
+.exercise-card h4{margin:0;font-size:15px}.exercise-card-top{display:grid;gap:4px}.exercise-card-top span{font-size:11px;color:var(--muted)}
+.exercise-prescription{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.exercise-prescription b{font-size:10px;padding:5px 7px;border-radius:6px;background:#f7eeee;color:#8f1720}
+.exercise-card p{font-size:12px;line-height:1.5;color:#57534e;margin:8px 0}.exercise-card .exercise-beginner{padding-top:8px;border-top:1px solid var(--line);margin-bottom:0}
+.workout-log-form{display:grid;gap:12px}.workout-log-form fieldset{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0}.workout-log-form legend{padding:0 6px;font-size:13px}
+.workout-exercise-checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.workout-exercise-checklist label{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:12px;font-weight:600}
+.workout-exercise-checklist input{width:16px;min-width:16px;min-height:16px;accent-color:var(--accent)}
+@media(max-width:600px){.exercise-catalog,.workout-exercise-checklist{grid-template-columns:1fr}}
+
+/* Explicit desktop placement prevents the navigation and workspace from swapping columns. */
+@media(min-width:901px){
+  #app-content{grid-template-columns:218px minmax(0,1fr)}
+  #app-content>.app-sidebar{grid-column:1;grid-row:1}
+  #app-content>.app-main{grid-column:2;grid-row:1}
+}
+@media(max-width:900px){
+  #app-content{grid-template-columns:minmax(0,1fr)}
+  #app-content>.app-main{grid-column:1;grid-row:1}
+  #app-content>.app-sidebar{grid-column:1;grid-row:2}
+}
+
+
+/* Lock the workspace to left-to-right column order regardless of inherited page direction. */
+@media(min-width:901px){
+  #app-content{direction:ltr!important;display:grid!important;grid-template-columns:218px minmax(0,1fr)!important;grid-template-areas:"sidebar workspace"!important}
+  #app-content>.app-sidebar{grid-area:sidebar!important;justify-self:stretch!important}
+  #app-content>.app-main{grid-area:workspace!important;justify-self:stretch!important}
+}
+
+
+/* Visual-first FitTogo experience */
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:330px;padding:48px 42% 42px 34px;border-radius:24px;background:#171717 url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1500&q=85') center right/cover no-repeat;color:#fff;margin:0 0 24px}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(15,15,15,.97) 0%,rgba(15,15,15,.88) 48%,rgba(15,15,15,.12) 100%)}
+.hero .eyebrow{color:#ff9b9f}.hero h1{color:#fff;font-size:clamp(34px,4.4vw,54px)}.hero h1 span{color:#ff777e}.hero-copy{color:#f1efed;font-size:15px}.hero-tags{color:#fff}
+.dashboard-welcome{background:#171717 url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;position:relative;isolation:isolate;overflow:hidden}
+.dashboard-welcome::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(18,18,18,.94),rgba(18,18,18,.5))}
+.dashboard-welcome>div{position:relative}
+.exercise-catalog{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.exercise-card{padding:0;overflow:hidden;box-shadow:0 5px 18px rgba(28,25,23,.05);transition:transform .18s ease,box-shadow .18s ease}
+.exercise-card:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(28,25,23,.11)}
+.exercise-card-image{display:block;width:100%;height:145px;object-fit:cover;background:#e7e5e4}
+.exercise-card-body{padding:13px 14px 15px}
+.exercise-card h4{font-size:15px}.exercise-card p{font-size:12px}
+.meal-day{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;align-items:start;padding:17px 0}
+.meal-day-image{width:100%;height:150px;object-fit:cover;border-radius:12px;background:#e7e5e4}
+.meal-day-content{min-width:0}.meal-items{grid-template-columns:repeat(2,minmax(0,1fr))}
+.meal{background:#faf8f5;border:1px solid #eee9e2;padding:12px}
+.result-card{padding:26px}
+.result-card h3{font-size:23px}
+@media(max-width:900px){.hero{padding:34px 34% 32px 25px;min-height:300px}}
+@media(max-width:760px){.hero{min-height:310px;padding:30px 22px 28px;background-position:center;background-image:url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=80')}.hero::before{background:linear-gradient(90deg,rgba(15,15,15,.94),rgba(15,15,15,.58))}.exercise-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}.meal-day{grid-template-columns:1fr}.meal-day-image{height:180px}.meal-items{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.exercise-catalog{grid-template-columns:1fr}.exercise-card-image{height:190px}.meal-items{grid-template-columns:1fr}.hero{min-height:340px}}
+@media(prefers-reduced-motion:reduce){.exercise-card{transition:none}}
+
+
+/* Editorial image-led sections: imagery is part of each experience, not only the page header. */
+.section-visual{position:relative;isolation:isolate;overflow:hidden;min-height:148px;margin:-26px -26px 22px;border-radius:17px 17px 12px 12px;background-color:#242424;background-position:center;background-size:cover;display:flex;align-items:flex-end;padding:20px 24px;color:#fff}
+.section-visual::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(12,12,12,.82),rgba(12,12,12,.12))}
+.section-visual span{font-size:11px;font-weight:900;letter-spacing:1.8px;text-shadow:0 2px 8px #0008}
+.assessment-visual{min-height:185px;margin:0 0 24px;background-image:url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=85')}
+.assessment-visual strong{display:block;max-width:440px;font-size:clamp(22px,3vw,34px);line-height:1.08;letter-spacing:-.8px;text-shadow:0 2px 10px #0008}
+.nutrition-visual{background-image:url('https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1400&q=85')}
+.meals-visual{background-image:url('https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1400&q=85')}
+.workout-visual{background-image:url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1400&q=85')}
+.shopping-visual{background-image:url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1400&q=85')}
+.progress-visual{background-image:url('https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1400&q=85')}
+.dashboard-card{position:relative;overflow:hidden}
+.dashboard-card::before{content:"";display:block;height:5px;margin:-21px -21px 17px;background:linear-gradient(90deg,var(--accent),var(--gold))}
+.dashboard-card h3{letter-spacing:-.55px}
+.history-row-actions{display:flex;align-items:center;gap:12px}
+.text-button{border:0;background:#f7eeee;color:#9b1c24;border-radius:8px;padding:7px 10px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.text-button:hover{background:#f2dfe0}
+.workout-day{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0;background:#fff}
+.workout-day-image{width:100%;height:118px;object-fit:cover;border-radius:10px}
+.workout-day-content{min-width:0}
+.workout-day h4{font-size:16px}
+.meal-day{border-top:0;margin:12px 0;padding:0;background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.meal-day-image{height:100%;min-height:190px;border-radius:0;object-fit:cover}
+.meal-day-content{padding:13px 13px 13px 0}
+.meal-day h4{font-size:18px}
+.meal{line-height:1.5}
+.exercise-card{border:1px solid #e7e5e4}
+.exercise-card-image{height:170px}
+.exercise-card-body{padding:16px}
+.result-card{overflow:hidden}
+@media(max-width:760px){
+ .section-visual{margin:-20px -16px 18px;min-height:125px;padding:16px}
+ .assessment-visual{min-height:165px}
+ .dashboard-card::before{margin:-17px -17px 14px}
+ .workout-day{grid-template-columns:108px minmax(0,1fr);gap:11px;padding:9px}
+ .workout-day-image{height:110px}
+ .meal-day{grid-template-columns:1fr}
+ .meal-day-image{height:185px;min-height:0}
+ .meal-day-content{padding:14px}
+}
+@media(max-width:420px){
+ .workout-day{grid-template-columns:1fr}
+ .workout-day-image{height:170px}
+}

@@ -153,6 +153,7 @@
       return;
     }
     showApp();
+    window.dispatchEvent(new Event('fittogo:approved'));
     addSessionBar(user.email,currentProfile.role);
     if(isAdmin) await loadAdminDashboard();
     else $('admin-dashboard')?.remove();
@@ -213,6 +214,74 @@
       db:{schema:'fittogo'},
       auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
     });
+
+  async function saveAssessmentBundle(answers, metrics, workoutPlan, mealPlan) {
+    if (!currentProfile || currentProfile.status !== 'approved') throw new Error('Approved access required');
+    const {data,error}=await supabase.rpc('save_assessment_bundle',{
+      p_answers:answers,p_metrics:metrics,p_workout_plan:workoutPlan,p_meal_plan:mealPlan
+    });
+    if(error) throw error;
+    if(!data) throw new Error('The database did not return a saved assessment ID');
+    return {id:data};
+  }
+
+  async function saveAssessment(answers, metrics) {
+    if (!currentProfile || currentProfile.status !== 'approved') throw new Error('Approved access required');
+    const {data,error}=await supabase.from('assessments').insert({user_id:currentProfile.id,answers:{answers,metrics,saved_at:new Date().toISOString()}}).select('id,created_at,answers').single();
+    if(error) throw error; return data;
+  }
+  async function listAssessments(limit=5) {
+    if (!currentProfile || currentProfile.status !== 'approved') return [];
+    const {data,error}=await supabase.from('assessments').select('id,created_at,answers').eq('user_id',currentProfile.id).order('created_at',{ascending:false}).limit(limit);
+    if(error) throw error; return data||[];
+  }
+  async function saveProgress(entry) {
+    if (!currentProfile || currentProfile.status !== 'approved') throw new Error('Approved access required');
+    const {data,error}=await supabase.from('progress_entries').insert({user_id:currentProfile.id,recorded_on:entry.recorded_on,weight_kg:entry.weight_kg||null,waist_cm:entry.waist_cm||null,note:entry.notes||null}).select().single();
+    if(error) throw error; return data;
+  }
+  async function listProgress(limit=5) {
+    if (!currentProfile || currentProfile.status !== 'approved') return [];
+    const {data,error}=await supabase.from('progress_entries').select('*').eq('user_id',currentProfile.id).order('recorded_on',{ascending:false}).limit(limit);
+    if(error) throw error; return data||[];
+  }
+
+  async function saveWorkoutPlan(plan,assessmentId){
+    if(!currentProfile||currentProfile.status!=='approved')throw new Error('Approved access required');
+    const {data,error}=await supabase.from('workout_plans').insert({user_id:currentProfile.id,assessment_id:assessmentId,plan,is_active:true}).select().single();
+    if(error)throw error;
+    await supabase.from('workout_plans').update({is_active:false}).eq('user_id',currentProfile.id).neq('id',data.id);
+    return data;
+  }
+  async function saveMealPlan(plan,assessmentId){
+    if(!currentProfile||currentProfile.status!=='approved')throw new Error('Approved access required');
+    const {data,error}=await supabase.from('meal_plans').insert({user_id:currentProfile.id,assessment_id:assessmentId,plan,is_active:true}).select().single();
+    if(error)throw error;
+    await supabase.from('meal_plans').update({is_active:false}).eq('user_id',currentProfile.id).neq('id',data.id);
+    return data;
+  }
+  async function getActivePlans(){
+    if(!currentProfile||currentProfile.status!=='approved')return {workout:null,meal:null};
+    const [w,m]=await Promise.all([
+      supabase.from('workout_plans').select('id,plan,created_at').eq('user_id',currentProfile.id).eq('is_active',true).order('created_at',{ascending:false}).limit(1).maybeSingle(),
+      supabase.from('meal_plans').select('id,plan,created_at').eq('user_id',currentProfile.id).eq('is_active',true).order('created_at',{ascending:false}).limit(1).maybeSingle()
+    ]);
+    if(w.error)throw w.error;if(m.error)throw m.error;
+    return {workout:w.data,meal:m.data};
+  }
+  async function saveWorkoutSession(session){
+    if(!currentProfile||currentProfile.status!=='approved')throw new Error('Approved access required');
+    if(!session.exercises?.length)throw new Error('Select at least one completed exercise');
+    const {data,error}=await supabase.from('workout_sessions').insert({user_id:currentProfile.id,session_date:session.session_date,workout_name:session.workout_name,exercises:session.exercises,notes:session.notes||null}).select().single();
+    if(error)throw error;return data;
+  }
+  async function listWorkoutSessions(limit=10){
+    if(!currentProfile||currentProfile.status!=='approved')return [];
+    const {data,error}=await supabase.from('workout_sessions').select('id,session_date,workout_name,exercises,notes,created_at').eq('user_id',currentProfile.id).order('session_date',{ascending:false}).order('created_at',{ascending:false}).limit(limit);
+    if(error)throw error;return data||[];
+  }
+  window.FitTogoData={saveAssessmentBundle,saveAssessment,listAssessments,saveProgress,listProgress,saveWorkoutPlan,saveMealPlan,getActivePlans,saveWorkoutSession,listWorkoutSessions,getProfile:()=>currentProfile};
+
     const {data:{session}}=await supabase.auth.getSession();
     if(session) await refreshAccess(); else renderAuth();
     supabase.auth.onAuthStateChange(async(event,session)=>{
