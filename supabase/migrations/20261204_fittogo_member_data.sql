@@ -97,20 +97,20 @@ with check (user_id = (select auth.uid()) and fittogo.has_approved_access());
 drop policy if exists "Members manage their own workout plans" on fittogo.workout_plans;
 create policy "Members manage their own workout plans"
 on fittogo.workout_plans for all to authenticated
-using (user_id = (select auth.uid()))
-with check (user_id = (select auth.uid()));
+using (user_id = (select auth.uid()) and fittogo.has_approved_access())
+with check (user_id = (select auth.uid()) and fittogo.has_approved_access());
 
 drop policy if exists "Members manage their own meal plans" on fittogo.meal_plans;
 create policy "Members manage their own meal plans"
 on fittogo.meal_plans for all to authenticated
-using (user_id = (select auth.uid()))
-with check (user_id = (select auth.uid()));
+using (user_id = (select auth.uid()) and fittogo.has_approved_access())
+with check (user_id = (select auth.uid()) and fittogo.has_approved_access());
 
 drop policy if exists "Members manage their own progress" on fittogo.progress_entries;
 create policy "Members manage their own progress"
 on fittogo.progress_entries for all to authenticated
-using (user_id = (select auth.uid()))
-with check (user_id = (select auth.uid()));
+using (user_id = (select auth.uid()) and fittogo.has_approved_access())
+with check (user_id = (select auth.uid()) and fittogo.has_approved_access());
 
 -- Ensure future objects in this schema are not accidentally exposed.
 alter default privileges in schema fittogo
