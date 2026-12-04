@@ -213,7 +213,7 @@ async function loadMemberDashboard(){
  const history=$('assessment-history'),progress=$('progress-history');if(!window.FitTogoData||!history)return;
  try{
  const [assessments,entries,plans]=await Promise.all([window.FitTogoData.listAssessments(5),window.FitTogoData.listProgress(5),window.FitTogoData.getActivePlans()]);
- renderExerciseLibrary();await loadWorkoutHistory();
+ renderExerciseLibrary();await loadWorkoutHistory();applyLanguage();
  history.innerHTML=assessments.length?assessments.map(item=>{const a=item.answers?.answers||{},m=item.answers?.metrics||{};const date=new Date(item.created_at).toLocaleDateString(languageSelect?.value==='fr'?'fr-FR':'en-GB',{day:'numeric',month:'short',year:'numeric'});const goal=a.goal==='recomp'?'Muscle + fat loss':a.goal==='fatloss'?'Fat loss':a.goal==='muscle'?'Muscle gain':'Fitness';return '<article class="history-row"><div><b>'+escapeText(date)+'</b><small>'+escapeText(goal)+' · '+escapeText(String(a.days||'—'))+' days/week</small></div><strong>'+escapeText(String(m.calories||'—'))+' kcal</strong></article>';}).join(''):'<p class="muted">No saved assessments yet.</p>';
  progress.innerHTML=entries.length?'<h4>Recent check-ins</h4>'+entries.map(item=>'<article class="history-row"><div><b>'+escapeText(item.recorded_on)+'</b><small>'+escapeText(item.note||'')+'</small></div><strong>'+(item.weight_kg?escapeText(String(item.weight_kg))+' kg':'—')+(item.waist_cm?' · '+escapeText(String(item.waist_cm))+' cm':'')+'</strong></article>').join(''):'';
 
