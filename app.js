@@ -174,10 +174,23 @@ function render(a){
 form.addEventListener('submit',async e=>{
  e.preventDefault();const a=Object.fromEntries(new FormData(form).entries());
  if(num(a.age)<16){alert('This general plan is designed for adults aged 16 and older. Please seek age-appropriate guidance.');return;}
- const generated=render(a);const button=form.querySelector('button[type="submit"]');button.disabled=true;
- try{if(window.FitTogoData){const assessment=await window.FitTogoData.saveAssessment(a,estimate(a));await Promise.all([window.FitTogoData.saveWorkoutPlan(generated.workoutPlan,assessment.id),window.FitTogoData.saveMealPlan(generated.mealPlan,assessment.id)]);const status=document.createElement('p');status.className='save-status';status.textContent=languageSelect?.value==='fr'?'Évaluation enregistrée dans votre compte.':'Assessment saved to your account.';$('results').prepend(status);await loadMemberDashboard();}}
- catch(error){console.error('FitTogo assessment save failed:',error);const status=document.createElement('p');status.className='save-status save-error';status.textContent=languageSelect?.value==='fr'?'Résultats affichés, mais impossible de les enregistrer.':'Your results are shown, but could not be saved.';$('results').prepend(status);}
- finally{button.disabled=false;}
+ const generated=render(a),button=form.querySelector('button[type="submit"]');
+ button.disabled=true;button.dataset.originalText=button.textContent;
+ button.textContent=languageSelect?.value==='fr'?'Enregistrement…':'Saving your assessment…';
+ $('results').querySelectorAll('.save-status').forEach(node=>node.remove());
+ try{
+  if(!window.FitTogoData?.saveAssessmentBundle)throw new Error('Your secure account connection is not ready. Refresh the page and sign in again.');
+  await window.FitTogoData.saveAssessmentBundle(a,estimate(a),generated.workoutPlan,generated.mealPlan);
+  const status=document.createElement('p');status.className='save-status';
+  status.textContent=languageSelect?.value==='fr'?'Évaluation et programmes enregistrés dans votre compte.':'Assessment and both plans were saved to your account.';
+  $('results').prepend(status);await loadMemberDashboard();
+ }catch(error){
+  console.error('FitTogo assessment save failed:',error);
+  const status=document.createElement('p');status.className='save-status save-error';
+  const detail=error?.message||error?.details||'Unknown database error';
+  status.textContent=(languageSelect?.value==='fr'?'Échec de l’enregistrement : ':'Save failed: ')+detail;
+  $('results').prepend(status);
+ }finally{button.disabled=false;button.textContent=button.dataset.originalText||'Generate my personalized plan';}
 });
 $('edit-button').addEventListener('click',()=>{results.classList.add('hidden');panel.classList.remove('hidden');window.scrollTo({top:panel.offsetTop-10,behavior:'smooth'});});
 $('restart-button').addEventListener('click',()=>{form.reset();results.classList.add('hidden');panel.classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});});
@@ -214,7 +227,15 @@ async function loadMemberDashboard(){
  try{
  const [assessments,entries,plans]=await Promise.all([window.FitTogoData.listAssessments(5),window.FitTogoData.listProgress(5),window.FitTogoData.getActivePlans()]);
  renderExerciseLibrary();await loadWorkoutHistory();applyLanguage();
- history.innerHTML=assessments.length?assessments.map(item=>{const a=item.answers?.answers||{},m=item.answers?.metrics||{};const date=new Date(item.created_at).toLocaleDateString(languageSelect?.value==='fr'?'fr-FR':'en-GB',{day:'numeric',month:'short',year:'numeric'});const goal=a.goal==='recomp'?'Muscle + fat loss':a.goal==='fatloss'?'Fat loss':a.goal==='muscle'?'Muscle gain':'Fitness';return '<article class="history-row"><div><b>'+escapeText(date)+'</b><small>'+escapeText(goal)+' · '+escapeText(String(a.days||'—'))+' days/week</small></div><strong>'+escapeText(String(m.calories||'—'))+' kcal</strong></article>';}).join(''):'<p class="muted">No saved assessments yet.</p>';
+ history.innerHTML=assessments.length?assessments.map((item,index)=>{const a=item.answers?.answers||{},m=item.answers?.metrics||{};const date=new Date(item.created_at).toLocaleDateString(languageSelect?.value==='fr'?'fr-FR':'en-GB',{day:'numeric',month:'short',year:'numeric'});const goal=a.goal==='recomp'?'Muscle + fat loss':a.goal==='fatloss'?'Fat loss':a.goal==='muscle'?'Muscle gain':'Fitness';return '<article class="history-row"><div><b>'+escapeText(date)+'</b><small>'+escapeText(goal)+' · '+escapeText(String(a.days||'—'))+' days/week</small></div><div class="history-row-actions"><strong>'+escapeText(String(m.calories||'—'))+' kcal</strong><button type="button" class="text-button" data-assessment-index="'+index+'">View</button></div></article>';}).join(''):'<p class="muted">No saved assessments yet.</p>';
+ history.querySelectorAll('[data-assessment-index]').forEach(button=>button.addEventListener('click',()=>{
+  const item=assessments[Number(button.dataset.assessmentIndex)],savedAnswers=item?.answers?.answers;
+  if(!savedAnswers)return;
+  Object.entries(savedAnswers).forEach(([name,value])=>{const field=form.elements.namedItem(name);if(field)field.value=value;});
+  render(savedAnswers);
+  const notice=document.createElement('p');notice.className='save-status';notice.textContent=languageSelect?.value==='fr'?'Ancienne évaluation chargée depuis votre compte.':'Saved assessment loaded from your account.';
+  $('results').prepend(notice);window.scrollTo({top:0,behavior:'smooth'});
+ }));
  progress.innerHTML=entries.length?'<h4>Recent check-ins</h4>'+entries.map(item=>'<article class="history-row"><div><b>'+escapeText(item.recorded_on)+'</b><small>'+escapeText(item.note||'')+'</small></div><strong>'+(item.weight_kg?escapeText(String(item.weight_kg))+' kg':'—')+(item.waist_cm?' · '+escapeText(String(item.waist_cm))+' cm':'')+'</strong></article>').join(''):'';
 
  const saved=$('saved-plan-content');
@@ -231,6 +252,6 @@ const workoutDate=$('workout-log-form')?.querySelector('[name="session_date"]');
 $('workout-log-form')?.addEventListener('submit',async event=>{
  event.preventDefault();const form=event.currentTarget,data=Object.fromEntries(new FormData(form).entries()),selected=[...form.querySelectorAll('[name="completed_exercises"]:checked')].map(input=>{const item=EXERCISES.find(x=>x.id===input.value);return item?{id:item.id,name:item.name,sets:item.sets,reps:item.reps}:null;}).filter(Boolean),message=$('workout-log-message');
  try{await window.FitTogoData.saveWorkoutSession({workout_name:data.workout_name,session_date:data.session_date,exercises:selected,notes:data.notes});message.textContent=languageSelect?.value==='fr'?'Séance enregistrée.':'Workout saved.';form.reset();if(workoutDate)workoutDate.value=new Date().toISOString().slice(0,10);await loadWorkoutHistory();}
- catch(error){console.error(error);message.textContent=languageSelect?.value==='fr'?'Impossible d’enregistrer la séance.':'Could not save workout. Select at least one completed exercise.';}
+ catch(error){console.error(error);message.textContent=(languageSelect?.value==='fr'?'Échec de l’enregistrement : ':'Save failed: ')+(error?.message||'Select at least one completed exercise.');}
 });
-$('progress-form')?.addEventListener('submit',async event=>{event.preventDefault();const form=event.currentTarget,data=Object.fromEntries(new FormData(form).entries()),message=$('progress-message');try{await window.FitTogoData.saveProgress(data);message.textContent='Progress check-in saved.';form.reset();await loadMemberDashboard();}catch(error){console.error(error);message.textContent='Could not save check-in.';}});
+$('progress-form')?.addEventListener('submit',async event=>{event.preventDefault();const form=event.currentTarget,data=Object.fromEntries(new FormData(form).entries()),message=$('progress-message');try{await window.FitTogoData.saveProgress(data);message.textContent='Progress check-in saved.';form.reset();await loadMemberDashboard();}catch(error){console.error(error);message.textContent='Save failed: '+(error?.message||'Unknown database error');}});
