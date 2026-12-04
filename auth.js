@@ -213,6 +213,29 @@
       db:{schema:'fittogo'},
       auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
     });
+
+  async function saveAssessment(answers, metrics) {
+    if (!currentProfile || currentProfile.status !== 'approved') throw new Error('Approved access required');
+    const {data,error}=await supabase.from('assessments').insert({user_id:currentProfile.id,answers:{answers,metrics,saved_at:new Date().toISOString()}}).select('id,created_at,answers').single();
+    if(error) throw error; return data;
+  }
+  async function listAssessments(limit=5) {
+    if (!currentProfile || currentProfile.status !== 'approved') return [];
+    const {data,error}=await supabase.from('assessments').select('id,created_at,answers').eq('user_id',currentProfile.id).order('created_at',{ascending:false}).limit(limit);
+    if(error) throw error; return data||[];
+  }
+  async function saveProgress(entry) {
+    if (!currentProfile || currentProfile.status !== 'approved') throw new Error('Approved access required');
+    const {data,error}=await supabase.from('progress_entries').insert({user_id:currentProfile.id,recorded_on:entry.recorded_on,weight_kg:entry.weight_kg||null,waist_cm:entry.waist_cm||null,notes:entry.notes||null}).select().single();
+    if(error) throw error; return data;
+  }
+  async function listProgress(limit=5) {
+    if (!currentProfile || currentProfile.status !== 'approved') return [];
+    const {data,error}=await supabase.from('progress_entries').select('*').eq('user_id',currentProfile.id).order('recorded_on',{ascending:false}).limit(limit);
+    if(error) throw error; return data||[];
+  }
+  window.FitTogoData={saveAssessment,listAssessments,saveProgress,listProgress,getProfile:()=>currentProfile};
+
     const {data:{session}}=await supabase.auth.getSession();
     if(session) await refreshAccess(); else renderAuth();
     supabase.auth.onAuthStateChange(async(event,session)=>{
