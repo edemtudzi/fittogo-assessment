@@ -227,7 +227,7 @@
   }
   async function saveProgress(entry) {
     if (!currentProfile || currentProfile.status !== 'approved') throw new Error('Approved access required');
-    const {data,error}=await supabase.from('progress_entries').insert({user_id:currentProfile.id,recorded_on:entry.recorded_on,weight_kg:entry.weight_kg||null,waist_cm:entry.waist_cm||null,notes:entry.notes||null}).select().single();
+    const {data,error}=await supabase.from('progress_entries').insert({user_id:currentProfile.id,recorded_on:entry.recorded_on,weight_kg:entry.weight_kg||null,waist_cm:entry.waist_cm||null,note:entry.notes||null}).select().single();
     if(error) throw error; return data;
   }
   async function listProgress(limit=5) {
