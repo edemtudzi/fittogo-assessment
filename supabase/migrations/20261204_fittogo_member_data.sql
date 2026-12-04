@@ -63,14 +63,14 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $fittogo$
   select exists (
     select 1
     from fittogo.members m
     where m.user_id = (select auth.uid())
       and m.status = 'approved'
   );
-$;
+$fittogo$;
 
 revoke all on function fittogo.has_approved_access() from public, anon;
 grant execute on function fittogo.has_approved_access() to authenticated;
