@@ -153,6 +153,7 @@
       return;
     }
     showApp();
+    window.dispatchEvent(new Event('fittogo:approved'));
     addSessionBar(user.email,currentProfile.role);
     if(isAdmin) await loadAdminDashboard();
     else $('admin-dashboard')?.remove();
