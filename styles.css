@@ -244,3 +244,28 @@ footer span:first-child{color:#fff}
   #app-content>.app-sidebar{grid-area:sidebar!important;justify-self:stretch!important}
   #app-content>.app-main{grid-area:workspace!important;justify-self:stretch!important}
 }
+
+
+/* Visual-first FitTogo experience */
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:330px;padding:48px 42% 42px 34px;border-radius:24px;background:#171717 url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1500&q=85') center right/cover no-repeat;color:#fff;margin:0 0 24px}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(15,15,15,.97) 0%,rgba(15,15,15,.88) 48%,rgba(15,15,15,.12) 100%)}
+.hero .eyebrow{color:#ff9b9f}.hero h1{color:#fff;font-size:clamp(34px,4.4vw,54px)}.hero h1 span{color:#ff777e}.hero-copy{color:#f1efed;font-size:15px}.hero-tags{color:#fff}
+.dashboard-welcome{background:#171717 url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;position:relative;isolation:isolate;overflow:hidden}
+.dashboard-welcome::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(18,18,18,.94),rgba(18,18,18,.5))}
+.dashboard-welcome>div{position:relative}
+.exercise-catalog{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.exercise-card{padding:0;overflow:hidden;box-shadow:0 5px 18px rgba(28,25,23,.05);transition:transform .18s ease,box-shadow .18s ease}
+.exercise-card:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(28,25,23,.11)}
+.exercise-card-image{display:block;width:100%;height:145px;object-fit:cover;background:#e7e5e4}
+.exercise-card-body{padding:13px 14px 15px}
+.exercise-card h4{font-size:15px}.exercise-card p{font-size:12px}
+.meal-day{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;align-items:start;padding:17px 0}
+.meal-day-image{width:100%;height:150px;object-fit:cover;border-radius:12px;background:#e7e5e4}
+.meal-day-content{min-width:0}.meal-items{grid-template-columns:repeat(2,minmax(0,1fr))}
+.meal{background:#faf8f5;border:1px solid #eee9e2;padding:12px}
+.result-card{padding:26px}
+.result-card h3{font-size:23px}
+@media(max-width:900px){.hero{padding:34px 34% 32px 25px;min-height:300px}}
+@media(max-width:760px){.hero{min-height:310px;padding:30px 22px 28px;background-position:center;background-image:url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=80')}.hero::before{background:linear-gradient(90deg,rgba(15,15,15,.94),rgba(15,15,15,.58))}.exercise-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}.meal-day{grid-template-columns:1fr}.meal-day-image{height:180px}.meal-items{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.exercise-catalog{grid-template-columns:1fr}.exercise-card-image{height:190px}.meal-items{grid-template-columns:1fr}.hero{min-height:340px}}
+@media(prefers-reduced-motion:reduce){.exercise-card{transition:none}}
