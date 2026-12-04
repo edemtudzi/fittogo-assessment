@@ -198,3 +198,16 @@ footer span:first-child{color:#fff}
 .save-status{padding:10px 13px;background:#edf8ee;border-radius:9px;color:#245b2a;font-size:13px}.save-error{background:#fff0ef;color:#9b1c1c}
 @media(max-width:760px){.dashboard-columns{grid-template-columns:1fr}.dashboard-welcome{padding:20px}.dashboard-mark{width:48px;height:48px}.dashboard-card{padding:17px}}
 @media(max-width:380px){.progress-inputs{grid-template-columns:1fr}}
+
+/* Responsive member workspace shell */
+.container{max-width:1440px;display:grid;grid-template-columns:218px minmax(0,1fr);gap:28px;align-items:start;padding:30px 28px 72px}
+.app-sidebar{position:sticky;top:22px;align-self:start;min-height:calc(100vh - 120px);padding:20px 14px;background:#fff;border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;gap:12px}
+.sidebar-brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;border-bottom:1px solid var(--line);font-size:18px}
+.sidebar-label{margin:12px 8px 0;color:#a3a3a3;font-size:10px;font-weight:850;letter-spacing:1.4px}
+.app-sidebar nav{display:grid;gap:5px}
+.app-sidebar nav a{display:flex;align-items:center;gap:11px;padding:11px 10px;border-radius:9px;text-decoration:none;color:#57534e;font-size:13px;font-weight:700}
+.app-sidebar nav a:hover,.app-sidebar nav a:focus-visible{background:#f7eeee;color:#a61e27;outline:none}
+.app-sidebar nav a span{width:18px;text-align:center;font-size:17px}
+.sidebar-foot{margin:auto 8px 0;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.app-main{width:100%;min-width:0;max-width:1020px;margin:0 auto}
+@media(max-width:900px){.container{grid-template-columns:1fr;gap:0;padding:20px 14px 100px}.app-sidebar{position:fixed;z-index:20;left:12px;right:12px;bottom:10px;top:auto;min-height:0;padding:8px;border-radius:15px;box-shadow:0 8px 30px #17171724}.sidebar-brand,.sidebar-label,.sidebar-foot{display:none}.app-sidebar nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.app-sidebar nav a{flex-direction:column;justify-content:center;gap:2px;padding:7px 2px;font-size:10px;text-align:center}.app-sidebar nav a span{font-size:17px}.app-main{max-width:none}}
