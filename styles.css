@@ -185,3 +185,16 @@ footer span:first-child{color:#fff}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+/* Member dashboard */
+.member-dashboard{margin:0 0 28px;display:grid;gap:14px}
+.dashboard-welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 28px;border-radius:18px;background:#1b1b1b;color:#fff}
+.dashboard-welcome .eyebrow{color:#f0787e}.dashboard-welcome h2{margin:0;font-size:clamp(25px,4vw,34px);letter-spacing:-1px}.dashboard-welcome .muted{color:#d6d3d1;margin:6px 0 0}
+.dashboard-mark{width:58px;height:58px;display:grid;place-items:center;border-radius:17px;background:#d92d35;color:#fff;font-size:27px;font-weight:900}
+.dashboard-shortcuts{display:flex;gap:9px;flex-wrap:wrap}.dashboard-shortcuts a{padding:9px 13px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink);font-size:12px;font-weight:750;text-decoration:none}
+.dashboard-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.dashboard-card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:21px}.dashboard-card h3{margin:0 0 14px;font-size:20px}
+.history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.history-row>div{display:grid;gap:3px;min-width:0}.history-row small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.history-row strong{font-size:13px;white-space:nowrap}
+.progress-form{display:grid;gap:12px}.progress-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.progress-form .primary-button{width:100%}
+.save-status{padding:10px 13px;background:#edf8ee;border-radius:9px;color:#245b2a;font-size:13px}.save-error{background:#fff0ef;color:#9b1c1c}
+@media(max-width:760px){.dashboard-columns{grid-template-columns:1fr}.dashboard-welcome{padding:20px}.dashboard-mark{width:48px;height:48px}.dashboard-card{padding:17px}}
+@media(max-width:380px){.progress-inputs{grid-template-columns:1fr}}
