@@ -215,6 +215,16 @@
       auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
     });
 
+  async function saveAssessmentBundle(answers, metrics, workoutPlan, mealPlan) {
+    if (!currentProfile || currentProfile.status !== 'approved') throw new Error('Approved access required');
+    const {data,error}=await supabase.rpc('save_assessment_bundle',{
+      p_answers:answers,p_metrics:metrics,p_workout_plan:workoutPlan,p_meal_plan:mealPlan
+    });
+    if(error) throw error;
+    if(!data) throw new Error('The database did not return a saved assessment ID');
+    return {id:data};
+  }
+
   async function saveAssessment(answers, metrics) {
     if (!currentProfile || currentProfile.status !== 'approved') throw new Error('Approved access required');
     const {data,error}=await supabase.from('assessments').insert({user_id:currentProfile.id,answers:{answers,metrics,saved_at:new Date().toISOString()}}).select('id,created_at,answers').single();
@@ -270,7 +280,7 @@
     const {data,error}=await supabase.from('workout_sessions').select('id,session_date,workout_name,exercises,notes,created_at').eq('user_id',currentProfile.id).order('session_date',{ascending:false}).order('created_at',{ascending:false}).limit(limit);
     if(error)throw error;return data||[];
   }
-  window.FitTogoData={saveAssessment,listAssessments,saveProgress,listProgress,saveWorkoutPlan,saveMealPlan,getActivePlans,saveWorkoutSession,listWorkoutSessions,getProfile:()=>currentProfile};
+  window.FitTogoData={saveAssessmentBundle,saveAssessment,listAssessments,saveProgress,listProgress,saveWorkoutPlan,saveMealPlan,getActivePlans,saveWorkoutSession,listWorkoutSessions,getProfile:()=>currentProfile};
 
     const {data:{session}}=await supabase.auth.getSession();
     if(session) await refreshAccess(); else renderAuth();
