@@ -45,6 +45,13 @@
         </section>
       </div>
       <section class="dashboard-card saved-plan-card" id="saved-plans"><p class="eyebrow">YOUR ACTIVE PROGRAMMES</p><h3>Workout and meal plans</h3><div id="saved-plan-content"><p class="muted">Your saved programmes will appear here after your next assessment.</p></div></section>
+      <section class="dashboard-card exercise-library-card" id="exercise-library"><p class="eyebrow">MOVE WITH PURPOSE</p><h3>Exercise library</h3><p class="muted">Clear instructions, beginner options and practical set guidance for training at home or in the gym.</p><div id="exercise-catalog" class="exercise-catalog"></div></section>
+      <section class="dashboard-card workout-log-card" id="workout-tracker"><p class="eyebrow">BUILD CONSISTENCY</p><h3>Log a workout</h3><form id="workout-log-form" class="workout-log-form">
+      <label>Workout name<input name="workout_name" maxlength="100" placeholder="e.g. Full Body A" required></label>
+      <label>Training date<input name="session_date" type="date" required></label>
+      <fieldset><legend>Exercises completed</legend><div id="workout-exercise-checklist" class="workout-exercise-checklist"></div></fieldset>
+      <label>Session notes (optional)<input name="notes" maxlength="500" placeholder="Energy, difficulty, progress…"></label>
+      <button class="primary-button" type="submit">Save completed workout</button><p id="workout-log-message" class="muted" aria-live="polite"></p></form><div id="workout-log-history"></div></section>
     </section>
 
     <section class="panel" id="assessment-panel">
