@@ -235,7 +235,31 @@
     const {data,error}=await supabase.from('progress_entries').select('*').eq('user_id',currentProfile.id).order('recorded_on',{ascending:false}).limit(limit);
     if(error) throw error; return data||[];
   }
-  window.FitTogoData={saveAssessment,listAssessments,saveProgress,listProgress,getProfile:()=>currentProfile};
+
+  async function saveWorkoutPlan(plan,assessmentId){
+    if(!currentProfile||currentProfile.status!=='approved')throw new Error('Approved access required');
+    const {data,error}=await supabase.from('workout_plans').insert({user_id:currentProfile.id,assessment_id:assessmentId,plan,is_active:true}).select().single();
+    if(error)throw error;
+    await supabase.from('workout_plans').update({is_active:false}).eq('user_id',currentProfile.id).neq('id',data.id);
+    return data;
+  }
+  async function saveMealPlan(plan,assessmentId){
+    if(!currentProfile||currentProfile.status!=='approved')throw new Error('Approved access required');
+    const {data,error}=await supabase.from('meal_plans').insert({user_id:currentProfile.id,assessment_id:assessmentId,plan,is_active:true}).select().single();
+    if(error)throw error;
+    await supabase.from('meal_plans').update({is_active:false}).eq('user_id',currentProfile.id).neq('id',data.id);
+    return data;
+  }
+  async function getActivePlans(){
+    if(!currentProfile||currentProfile.status!=='approved')return {workout:null,meal:null};
+    const [w,m]=await Promise.all([
+      supabase.from('workout_plans').select('id,plan,created_at').eq('user_id',currentProfile.id).eq('is_active',true).order('created_at',{ascending:false}).limit(1).maybeSingle(),
+      supabase.from('meal_plans').select('id,plan,created_at').eq('user_id',currentProfile.id).eq('is_active',true).order('created_at',{ascending:false}).limit(1).maybeSingle()
+    ]);
+    if(w.error)throw w.error;if(m.error)throw m.error;
+    return {workout:w.data,meal:m.data};
+  }
+  window.FitTogoData={saveAssessment,listAssessments,saveProgress,listProgress,saveWorkoutPlan,saveMealPlan,getActivePlans,getProfile:()=>currentProfile};
 
     const {data:{session}}=await supabase.auth.getSession();
     if(session) await refreshAccess(); else renderAuth();
