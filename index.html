@@ -15,6 +15,19 @@
   </header>
   <section id="auth-gate" class="auth-gate"></section>
   <main id="app-content" class="container hidden">
+    <aside class="app-sidebar" aria-label="Main navigation">
+      <div class="sidebar-brand"><span class="brand-mark">F</span><b>FitTogo</b></div>
+      <p class="sidebar-label">WORKSPACE</p>
+      <nav>
+        <a href="#member-dashboard"><span>◫</span> Overview</a>
+        <a href="#assessment-panel"><span>＋</span> New assessment</a>
+        <a href="#saved-assessments"><span>▤</span> My plans</a>
+        <a href="#progress-tracker"><span>↗</span> My progress</a>
+        <a href="#nutrition"><span>◉</span> Nutrition</a>
+      </nav>
+      <p class="sidebar-foot">Eat local. Train smart.</p>
+    </aside>
+    <div class="app-main">
     <section class="hero">
       <p class="eyebrow">YOUR PERSONAL FITNESS BLUEPRINT</p>
       <h1>Build a stronger you.<br><span>Eat local. Train smart.</span></h1>
@@ -145,6 +158,7 @@
       <div class="results-actions"><button class="primary-button" id="print-button" type="button">Print / Save as PDF</button><button class="secondary-button" id="restart-button" type="button">Start a new assessment</button></div>
       <p class="privacy-note">Your answers are processed in this browser. This starter version does not send or store personal data on a server.</p>
     </section>
+    </div>
   </main>
   <footer id="app-footer" class="hidden"><span>FitTogo</span><span>Eat local. Train consistently. Progress patiently.</span></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
