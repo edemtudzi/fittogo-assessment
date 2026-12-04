@@ -3,6 +3,7 @@ const languageSelect = document.getElementById('language-select');
 const originalText = new WeakMap();
 const originalAttrs = new WeakMap();
 const FR = {
+ 'WORKSPACE':'ESPACE DE TRAVAIL','Overview':'Vue d’ensemble','New assessment':'Nouvelle évaluation','My plans':'Mes programmes','My progress':'Ma progression','Nutrition':'Nutrition','Eat local. Train smart.':'Mangez local. Entraînez-vous intelligemment.',
  'Fitness that fits your life':'Le fitness adapté à votre quotidien',
  'Language':'Langue','YOUR PERSONAL FITNESS BLUEPRINT':'VOTRE PROGRAMME FITNESS PERSONNALISÉ',
  'Build a stronger you.':'Devenez plus fort.',
