@@ -185,10 +185,35 @@ $('print-button').addEventListener('click',()=>window.print());
 window.addEventListener('fittogo:approved',loadMemberDashboard);
 const dateInput=$('progress-form')?.querySelector('[name="recorded_on"]');
 if(dateInput) dateInput.value=new Date().toISOString().slice(0,10);
+
+const EXERCISES=[
+{id:'squat',name:'Bodyweight squat',muscle:'Legs · glutes',sets:'2–3 sets',reps:'8–12 reps',rest:'60–90 sec',steps:'Stand with feet about shoulder-width apart. Push hips back, bend knees, lower under control, then drive through your feet to stand.',beginner:'Sit to a sturdy chair and stand; use your hands lightly if needed.'},
+{id:'pushup',name:'Push-up',muscle:'Chest · shoulders · triceps',sets:'2–3 sets',reps:'6–12 reps',rest:'60–90 sec',steps:'Place hands slightly wider than shoulders. Keep your body straight, lower your chest with control, then press the floor away.',beginner:'Use wall push-ups or hands-elevated push-ups against a stable counter.'},
+{id:'glute-bridge',name:'Glute bridge',muscle:'Glutes · hamstrings',sets:'2–3 sets',reps:'10–15 reps',rest:'60 sec',steps:'Lie on your back with knees bent. Brace your abdomen, squeeze your glutes and lift hips until shoulders, hips and knees align.',beginner:'Lift through a comfortable range and pause briefly at the top.'},
+{id:'reverse-lunge',name:'Reverse lunge',muscle:'Quads · glutes',sets:'2 sets',reps:'8–10 each leg',rest:'60–90 sec',steps:'Stand tall, step one foot backwards and lower both knees under control. Push through the front foot to return, then alternate.',beginner:'Hold a wall or chair for balance and shorten the step.'},
+{id:'plank',name:'Forearm plank',muscle:'Core · shoulders',sets:'2–3 sets',reps:'15–40 sec',rest:'45–60 sec',steps:'Place forearms down with elbows under shoulders. Brace gently and keep hips level without holding your breath.',beginner:'Keep knees on the floor and maintain a straight line from head to knees.'},
+{id:'bird-dog',name:'Bird dog',muscle:'Core · back stability',sets:'2 sets',reps:'8–10 each side',rest:'45 sec',steps:'Start on hands and knees. Reach opposite arm and leg away without rotating your hips; pause, return slowly and switch.',beginner:'Move one arm or one leg at a time.'},
+{id:'pike-pushup',name:'Pike push-up',muscle:'Shoulders · triceps',sets:'2 sets',reps:'6–10 reps',rest:'60–90 sec',steps:'Start in an inverted V. Bend elbows to lower head toward the floor between your hands, then press back up.',beginner:'Keep hands on a stable elevated surface and use a small range.'},
+{id:'calf-raise',name:'Standing calf raise',muscle:'Calves',sets:'2–3 sets',reps:'12–20 reps',rest:'45–60 sec',steps:'Stand tall, hold a wall for balance, rise onto the balls of your feet, pause, then lower slowly.',beginner:'Use both feet and a comfortable range.'},
+{id:'dead-bug',name:'Dead bug',muscle:'Deep core',sets:'2 sets',reps:'8–10 each side',rest:'45 sec',steps:'Lie on your back with arms raised and knees over hips. Keep lower back gently supported as you extend opposite arm and leg.',beginner:'Move only your legs or arms until your trunk stays steady.'},
+{id:'hip-hinge',name:'Hip hinge',muscle:'Hamstrings · glutes · back',sets:'2–3 sets',reps:'10–12 reps',rest:'60 sec',steps:'Stand with soft knees. Push hips backwards with a neutral spine, then squeeze glutes to stand tall.',beginner:'Practise pushing hips back toward a wall behind you.'}
+];
+function renderExerciseLibrary(){
+ const catalog=$('exercise-catalog'),checklist=$('workout-exercise-checklist');if(!catalog||!checklist)return;
+ catalog.innerHTML=EXERCISES.map(x=>'<article class="exercise-card"><div class="exercise-card-top"><h4>'+escapeText(x.name)+'</h4><span>'+escapeText(x.muscle)+'</span></div><div class="exercise-prescription"><b>'+x.sets+'</b><b>'+x.reps+'</b><b>Rest '+x.rest+'</b></div><p>'+escapeText(x.steps)+'</p><p class="exercise-beginner"><b>Beginner option:</b> '+escapeText(x.beginner)+'</p></article>').join('');
+ checklist.innerHTML=EXERCISES.map(x=>'<label><input type="checkbox" name="completed_exercises" value="'+x.id+'"> '+escapeText(x.name)+'</label>').join('');
+}
+async function loadWorkoutHistory(){
+ const target=$('workout-log-history');if(!target||!window.FitTogoData)return;
+ try{const rows=await window.FitTogoData.listWorkoutSessions(8);target.innerHTML=rows.length?'<h4>Recent completed workouts</h4>'+rows.map(x=>'<article class="history-row"><div><b>'+escapeText(x.workout_name)+'</b><small>'+escapeText(x.session_date)+' · '+(x.exercises||[]).length+' exercises'+(x.notes?' · '+escapeText(x.notes):'')+'</small></div><strong>Completed</strong></article>').join(''):'<p class="muted">Your completed workouts will appear here.</p>';}
+ catch(error){console.error(error);target.innerHTML='<p class="muted">Workout history is temporarily unavailable.</p>';}
+}
+
 async function loadMemberDashboard(){
  const history=$('assessment-history'),progress=$('progress-history');if(!window.FitTogoData||!history)return;
  try{
  const [assessments,entries,plans]=await Promise.all([window.FitTogoData.listAssessments(5),window.FitTogoData.listProgress(5),window.FitTogoData.getActivePlans()]);
+ renderExerciseLibrary();await loadWorkoutHistory();
  history.innerHTML=assessments.length?assessments.map(item=>{const a=item.answers?.answers||{},m=item.answers?.metrics||{};const date=new Date(item.created_at).toLocaleDateString(languageSelect?.value==='fr'?'fr-FR':'en-GB',{day:'numeric',month:'short',year:'numeric'});const goal=a.goal==='recomp'?'Muscle + fat loss':a.goal==='fatloss'?'Fat loss':a.goal==='muscle'?'Muscle gain':'Fitness';return '<article class="history-row"><div><b>'+escapeText(date)+'</b><small>'+escapeText(goal)+' · '+escapeText(String(a.days||'—'))+' days/week</small></div><strong>'+escapeText(String(m.calories||'—'))+' kcal</strong></article>';}).join(''):'<p class="muted">No saved assessments yet.</p>';
  progress.innerHTML=entries.length?'<h4>Recent check-ins</h4>'+entries.map(item=>'<article class="history-row"><div><b>'+escapeText(item.recorded_on)+'</b><small>'+escapeText(item.note||'')+'</small></div><strong>'+(item.weight_kg?escapeText(String(item.weight_kg))+' kg':'—')+(item.waist_cm?' · '+escapeText(String(item.waist_cm))+' cm':'')+'</strong></article>').join(''):'';
 
@@ -202,4 +227,10 @@ async function loadMemberDashboard(){
  }catch(error){console.error('Could not load FitTogo history:',error);history.innerHTML='<p class="muted">Saved history is temporarily unavailable.</p>';}
 }
 function escapeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const workoutDate=$('workout-log-form')?.querySelector('[name="session_date"]');if(workoutDate)workoutDate.value=new Date().toISOString().slice(0,10);
+$('workout-log-form')?.addEventListener('submit',async event=>{
+ event.preventDefault();const form=event.currentTarget,data=Object.fromEntries(new FormData(form).entries()),selected=[...form.querySelectorAll('[name="completed_exercises"]:checked')].map(input=>{const item=EXERCISES.find(x=>x.id===input.value);return item?{id:item.id,name:item.name,sets:item.sets,reps:item.reps}:null;}).filter(Boolean),message=$('workout-log-message');
+ try{await window.FitTogoData.saveWorkoutSession({workout_name:data.workout_name,session_date:data.session_date,exercises:selected,notes:data.notes});message.textContent=languageSelect?.value==='fr'?'Séance enregistrée.':'Workout saved.';form.reset();if(workoutDate)workoutDate.value=new Date().toISOString().slice(0,10);await loadWorkoutHistory();}
+ catch(error){console.error(error);message.textContent=languageSelect?.value==='fr'?'Impossible d’enregistrer la séance.':'Could not save workout. Select at least one completed exercise.';}
+});
 $('progress-form')?.addEventListener('submit',async event=>{event.preventDefault();const form=event.currentTarget,data=Object.fromEntries(new FormData(form).entries()),message=$('progress-message');try{await window.FitTogoData.saveProgress(data);message.textContent='Progress check-in saved.';form.reset();await loadMemberDashboard();}catch(error){console.error(error);message.textContent='Could not save check-in.';}});
