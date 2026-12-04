@@ -259,7 +259,18 @@
     if(w.error)throw w.error;if(m.error)throw m.error;
     return {workout:w.data,meal:m.data};
   }
-  window.FitTogoData={saveAssessment,listAssessments,saveProgress,listProgress,saveWorkoutPlan,saveMealPlan,getActivePlans,getProfile:()=>currentProfile};
+  async function saveWorkoutSession(session){
+    if(!currentProfile||currentProfile.status!=='approved')throw new Error('Approved access required');
+    if(!session.exercises?.length)throw new Error('Select at least one completed exercise');
+    const {data,error}=await supabase.from('workout_sessions').insert({user_id:currentProfile.id,session_date:session.session_date,workout_name:session.workout_name,exercises:session.exercises,notes:session.notes||null}).select().single();
+    if(error)throw error;return data;
+  }
+  async function listWorkoutSessions(limit=10){
+    if(!currentProfile||currentProfile.status!=='approved')return [];
+    const {data,error}=await supabase.from('workout_sessions').select('id,session_date,workout_name,exercises,notes,created_at').eq('user_id',currentProfile.id).order('session_date',{ascending:false}).order('created_at',{ascending:false}).limit(limit);
+    if(error)throw error;return data||[];
+  }
+  window.FitTogoData={saveAssessment,listAssessments,saveProgress,listProgress,saveWorkoutPlan,saveMealPlan,getActivePlans,saveWorkoutSession,listWorkoutSessions,getProfile:()=>currentProfile};
 
     const {data:{session}}=await supabase.auth.getSession();
     if(session) await refreshAccess(); else renderAuth();
