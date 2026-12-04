@@ -179,12 +179,15 @@ form.addEventListener('submit',async e=>{
 $('edit-button').addEventListener('click',()=>{results.classList.add('hidden');panel.classList.remove('hidden');window.scrollTo({top:panel.offsetTop-10,behavior:'smooth'});});
 $('restart-button').addEventListener('click',()=>{form.reset();results.classList.add('hidden');panel.classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});});
 $('print-button').addEventListener('click',()=>window.print());
+window.addEventListener('fittogo:approved',loadMemberDashboard);
+const dateInput=$('progress-form')?.querySelector('[name="recorded_on"]');
+if(dateInput) dateInput.value=new Date().toISOString().slice(0,10);
 async function loadMemberDashboard(){
  const history=$('assessment-history'),progress=$('progress-history');if(!window.FitTogoData||!history)return;
  try{
  const [assessments,entries]=await Promise.all([window.FitTogoData.listAssessments(5),window.FitTogoData.listProgress(5)]);
  history.innerHTML=assessments.length?assessments.map(item=>{const a=item.answers?.answers||{},m=item.answers?.metrics||{};const date=new Date(item.created_at).toLocaleDateString(languageSelect?.value==='fr'?'fr-FR':'en-GB',{day:'numeric',month:'short',year:'numeric'});const goal=a.goal==='recomp'?'Muscle + fat loss':a.goal==='fatloss'?'Fat loss':a.goal==='muscle'?'Muscle gain':'Fitness';return '<article class="history-row"><div><b>'+escapeText(date)+'</b><small>'+escapeText(goal)+' · '+escapeText(String(a.days||'—'))+' days/week</small></div><strong>'+escapeText(String(m.calories||'—'))+' kcal</strong></article>';}).join(''):'<p class="muted">No saved assessments yet.</p>';
- progress.innerHTML=entries.length?'<h4>Recent check-ins</h4>'+entries.map(item=>'<article class="history-row"><div><b>'+escapeText(item.recorded_on)+'</b><small>'+escapeText(item.notes||'')+'</small></div><strong>'+(item.weight_kg?escapeText(String(item.weight_kg))+' kg':'—')+(item.waist_cm?' · '+escapeText(String(item.waist_cm))+' cm':'')+'</strong></article>').join(''):'';
+ progress.innerHTML=entries.length?'<h4>Recent check-ins</h4>'+entries.map(item=>'<article class="history-row"><div><b>'+escapeText(item.recorded_on)+'</b><small>'+escapeText(item.note||'')+'</small></div><strong>'+(item.weight_kg?escapeText(String(item.weight_kg))+' kg':'—')+(item.waist_cm?' · '+escapeText(String(item.waist_cm))+' cm':'')+'</strong></article>').join(''):'';
  }catch(error){console.error('Could not load FitTogo history:',error);history.innerHTML='<p class="muted">Saved history is temporarily unavailable.</p>';}
 }
 function escapeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
