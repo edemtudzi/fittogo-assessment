@@ -168,7 +168,24 @@ function render(a){
  $('shopping').innerHTML=Object.entries(groups).map(([k,v])=>`<div class="shopping-group"><h4>${k}</h4>${v.map(x=>`<label><input type="checkbox"> ${x}</label>`).join('')}</div>`).join('');
  panel.classList.add('hidden');results.classList.remove('hidden');applyLanguage();window.scrollTo({top:0,behavior:'smooth'});
 }
-form.addEventListener('submit',e=>{e.preventDefault();const a=Object.fromEntries(new FormData(form).entries());if(num(a.age)<16){alert('This general plan is designed for adults aged 16 and older. Please seek age-appropriate guidance.');return;}render(a);});
+form.addEventListener('submit',async e=>{
+ e.preventDefault();const a=Object.fromEntries(new FormData(form).entries());
+ if(num(a.age)<16){alert('This general plan is designed for adults aged 16 and older. Please seek age-appropriate guidance.');return;}
+ render(a);const button=form.querySelector('button[type="submit"]');button.disabled=true;
+ try{if(window.FitTogoData){await window.FitTogoData.saveAssessment(a,estimate(a));const status=document.createElement('p');status.className='save-status';status.textContent=languageSelect?.value==='fr'?'Évaluation enregistrée dans votre compte.':'Assessment saved to your account.';$('results').prepend(status);await loadMemberDashboard();}}
+ catch(error){console.error('FitTogo assessment save failed:',error);const status=document.createElement('p');status.className='save-status save-error';status.textContent=languageSelect?.value==='fr'?'Résultats affichés, mais impossible de les enregistrer.':'Your results are shown, but could not be saved.';$('results').prepend(status);}
+ finally{button.disabled=false;}
+});
 $('edit-button').addEventListener('click',()=>{results.classList.add('hidden');panel.classList.remove('hidden');window.scrollTo({top:panel.offsetTop-10,behavior:'smooth'});});
 $('restart-button').addEventListener('click',()=>{form.reset();results.classList.add('hidden');panel.classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});});
 $('print-button').addEventListener('click',()=>window.print());
+async function loadMemberDashboard(){
+ const history=$('assessment-history'),progress=$('progress-history');if(!window.FitTogoData||!history)return;
+ try{
+ const [assessments,entries]=await Promise.all([window.FitTogoData.listAssessments(5),window.FitTogoData.listProgress(5)]);
+ history.innerHTML=assessments.length?assessments.map(item=>{const a=item.answers?.answers||{},m=item.answers?.metrics||{};const date=new Date(item.created_at).toLocaleDateString(languageSelect?.value==='fr'?'fr-FR':'en-GB',{day:'numeric',month:'short',year:'numeric'});const goal=a.goal==='recomp'?'Muscle + fat loss':a.goal==='fatloss'?'Fat loss':a.goal==='muscle'?'Muscle gain':'Fitness';return '<article class="history-row"><div><b>'+escapeText(date)+'</b><small>'+escapeText(goal)+' · '+escapeText(String(a.days||'—'))+' days/week</small></div><strong>'+escapeText(String(m.calories||'—'))+' kcal</strong></article>';}).join(''):'<p class="muted">No saved assessments yet.</p>';
+ progress.innerHTML=entries.length?'<h4>Recent check-ins</h4>'+entries.map(item=>'<article class="history-row"><div><b>'+escapeText(item.recorded_on)+'</b><small>'+escapeText(item.notes||'')+'</small></div><strong>'+(item.weight_kg?escapeText(String(item.weight_kg))+' kg':'—')+(item.waist_cm?' · '+escapeText(String(item.waist_cm))+' cm':'')+'</strong></article>').join(''):'';
+ }catch(error){console.error('Could not load FitTogo history:',error);history.innerHTML='<p class="muted">Saved history is temporarily unavailable.</p>';}
+}
+function escapeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('progress-form')?.addEventListener('submit',async event=>{event.preventDefault();const form=event.currentTarget,data=Object.fromEntries(new FormData(form).entries()),message=$('progress-message');try{await window.FitTogoData.saveProgress(data);message.textContent='Progress check-in saved.';form.reset();await loadMemberDashboard();}catch(error){console.error(error);message.textContent='Could not save check-in.';}});
