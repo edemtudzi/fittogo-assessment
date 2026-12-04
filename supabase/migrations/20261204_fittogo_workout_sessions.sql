@@ -4,7 +4,7 @@ create table if not exists fittogo.workout_sessions (
  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
  session_date date not null default current_date,
  workout_name text not null check (char_length(trim(workout_name)) between 1 and 100),
- exercises jsonb not null check (jsonb_typeof(exercises)='array' and jsonb_array_length(exercises)>0),
+ exercises jsonb not null check (case when jsonb_typeof(exercises)='array' then jsonb_array_length(exercises)>0 else false end),
  notes text check (notes is null or char_length(notes)<=500),
  created_at timestamptz not null default now()
 );
