@@ -22,6 +22,17 @@
       <div class="hero-tags"><span>✓ Home or gym</span><span>✓ African meals</span><span>✓ Personalized guidance</span></div>
     </section>
 
+    <section id="member-dashboard" class="member-dashboard">
+      <div class="dashboard-welcome"><div><p class="eyebrow">YOUR FITNESS SPACE</p><h2>Welcome back.</h2><p class="muted">Your plans, nutrition and progress in one place.</p></div><div class="dashboard-mark">F</div></div>
+      <div class="dashboard-shortcuts"><a href="#assessment-panel">New assessment</a><a href="#saved-assessments">My plans</a><a href="#progress-tracker">Track progress</a></div>
+      <div class="dashboard-columns">
+        <section class="dashboard-card" id="saved-assessments"><p class="eyebrow">YOUR HISTORY</p><h3>Saved assessments</h3><div id="assessment-history"><p class="muted">Loading your saved assessments…</p></div></section>
+        <section class="dashboard-card" id="progress-tracker"><p class="eyebrow">CONSISTENCY</p><h3>Progress check-in</h3>
+          <form id="progress-form" class="progress-form"><label>Recorded date<input name="recorded_on" type="date" required></label><div class="progress-inputs"><label>Weight (kg)<input name="weight_kg" type="number" min="20" max="400" step=".1" placeholder="e.g. 73"></label><label>Waist (cm)<input name="waist_cm" type="number" min="30" max="250" step=".1" placeholder="e.g. 84"></label></div><label>Notes (optional)<input name="notes" maxlength="500" placeholder="Energy, strength, consistency…"></label><button class="primary-button" type="submit">Save check-in</button><p id="progress-message" class="muted" aria-live="polite"></p></form><div id="progress-history"></div>
+        </section>
+      </div>
+    </section>
+
     <section class="panel" id="assessment-panel">
       <div class="section-heading">
         <div><p class="eyebrow">FITNESS ASSESSMENT</p><h2>Tell us about yourself</h2></div>
